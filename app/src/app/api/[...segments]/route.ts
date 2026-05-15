@@ -8,7 +8,8 @@ type RouteContext = {
 
 async function handleRequest(request: Request, context: RouteContext): Promise<Response> {
   const { segments } = await context.params;
-  const result = resolveTarget(segments, request.method);
+  const payload = await readJsonBody(request);
+  const result = resolveTarget(segments, request.method, payload);
 
   if (result.status === 204) {
     return new Response(null, {
@@ -29,3 +30,15 @@ export const PUT = handleRequest;
 export const PATCH = handleRequest;
 export const DELETE = handleRequest;
 export const OPTIONS = handleRequest;
+
+async function readJsonBody(request: Request): Promise<unknown> {
+  if (["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    return undefined;
+  }
+
+  try {
+    return await request.json();
+  } catch {
+    return undefined;
+  }
+}

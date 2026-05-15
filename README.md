@@ -52,6 +52,20 @@ and want to test action-style paths such as:
 
 ---
 
+## Sample Target App
+
+This repository includes a basic deployable target app in [`app/`](app/). It is
+set up for `https://apigriffer.nsouthern.com` and exposes sample API endpoints
+that align with the bundled endpoint and action wordlists.
+
+Example scan:
+
+```bash
+python3 api_fuzzer.py -u https://apigriffer.nsouthern.com/api -b wordlists/endpoints.txt -a wordlists/actions.txt --depth 1 -X GET -o findings.jsonl
+```
+
+---
+
 ## Installation
 
 Clone the repository:

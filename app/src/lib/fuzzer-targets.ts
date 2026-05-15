@@ -13,6 +13,7 @@ type TargetBody = {
   path: string;
   method: string;
   message: string;
+  flag?: string;
   availableEndpoints?: string[];
   allowedMethods?: string[];
 };
@@ -34,13 +35,14 @@ const TARGETS: readonly TargetDefinition[] = [
   { segments: ["users"], methods: ["GET", "POST"], status: 200, summary: "User collection" },
   { segments: ["users", "invite"], methods: ["POST"], status: 202, summary: "Invite a user" },
   { segments: ["users", "list"], methods: ["GET"], status: 200, summary: "List users" },
+  { segments: ["users", "profile"], methods: ["GET", "PATCH"], status: 200, summary: "User profile" },
   { segments: ["users", "reset"], methods: ["POST"], status: 202, summary: "Reset a user" },
   { segments: ["files", "upload"], methods: ["POST", "PUT"], status: 201, summary: "Upload a file" },
   { segments: ["files", "import"], methods: ["POST"], status: 202, summary: "Import a file" },
   { segments: ["files", "download"], methods: ["GET"], status: 200, summary: "Download a file" },
   { segments: ["render", "status"], methods: ["GET"], status: 200, summary: "Render status" },
   { segments: ["render", "preview"], methods: ["POST"], status: 200, summary: "Create a preview" },
-  { segments: ["admin", "config"], methods: ["GET", "PATCH"], status: 200, summary: "Admin config" },
+  { segments: ["admin", "config"], methods: ["GET", "POST", "PATCH"], status: 200, summary: "Admin config" },
   { segments: ["reports", "export"], methods: ["POST"], status: 202, summary: "Export a report" },
   { segments: ["webhooks", "test"], methods: ["POST"], status: 200, summary: "Test a webhook" },
   { segments: ["search", "query"], methods: ["GET", "POST"], status: 200, summary: "Search records" },
@@ -57,7 +59,11 @@ export function listTargets(): string[] {
   return TARGETS.map((target) => toApiPath(target.segments));
 }
 
-export function resolveTarget(segments: readonly string[], method: string): TargetResult {
+export function resolveTarget(
+  segments: readonly string[],
+  method: string,
+  payload?: unknown,
+): TargetResult {
   const normalizedMethod = method.toUpperCase();
   const cleanSegments = segments.map((segment) => segment.trim()).filter(Boolean);
   const path = toApiPath(cleanSegments);
@@ -116,6 +122,14 @@ export function resolveTarget(segments: readonly string[], method: string): Targ
     };
   }
 
+  if (samePath(target.segments, ["admin", "config"]) && normalizedMethod === "POST") {
+    return resolveAdminConfigPost(cleanSegments, normalizedMethod, allowedMethods, payload);
+  }
+
+  if (samePath(target.segments, ["users", "profile"]) && normalizedMethod === "PATCH") {
+    return resolveUsersProfilePatch(cleanSegments, normalizedMethod, allowedMethods, payload);
+  }
+
   return {
     status: target.status,
     headers: JSON_HEADERS,
@@ -125,6 +139,152 @@ export function resolveTarget(segments: readonly string[], method: string): Targ
       path,
       method: normalizedMethod,
       message: target.summary,
+      allowedMethods,
+    },
+  };
+}
+
+function resolveAdminConfigPost(
+  segments: readonly string[],
+  method: string,
+  allowedMethods: string[],
+  payload: unknown,
+): TargetResult {
+  const adminEmail = readAdminEmail(payload);
+
+  if (!adminEmail) {
+    return {
+      status: 400,
+      headers: JSON_HEADERS,
+      body: {
+        ok: false,
+        package: "api_griffer",
+        path: toApiPath(segments),
+        method,
+        message: "Invalid config, missing admin email.",
+        allowedMethods,
+      },
+    };
+  }
+
+  return {
+    status: 200,
+    headers: JSON_HEADERS,
+    body: {
+      ok: true,
+      package: "api_griffer",
+      path: toApiPath(segments),
+      method,
+      message: "You got the flag!",
+      flag: "api_griffer{simulated_admin_config_update}",
+      allowedMethods,
+    },
+  };
+}
+
+function resolveUsersProfilePatch(
+  segments: readonly string[],
+  method: string,
+  allowedMethods: string[],
+  payload: unknown,
+): TargetResult {
+  const displayName = readStringField(payload, ["displayName", "display_name", "name"]);
+  const role = readStringField(payload, ["role"]);
+
+  if (!displayName) {
+    return validationError(segments, method, allowedMethods, "Invalid profile, missing display name.");
+  }
+
+  if (role === "admin") {
+    return flagResult(
+      segments,
+      method,
+      allowedMethods,
+      "You got the flag!",
+      "api_griffer{simulated_profile_privilege_change}",
+    );
+  }
+
+  return {
+    status: 200,
+    headers: JSON_HEADERS,
+    body: {
+      ok: true,
+      package: "api_griffer",
+      path: toApiPath(segments),
+      method,
+      message: "Profile updated.",
+      allowedMethods,
+    },
+  };
+}
+
+function readAdminEmail(payload: unknown): string | undefined {
+  if (!payload || typeof payload !== "object") {
+    return undefined;
+  }
+
+  const record = payload as Record<string, unknown>;
+  const value = record.adminEmail ?? record.admin_email ?? record.email;
+
+  return typeof value === "string" && value.includes("@") ? value : undefined;
+}
+
+function readStringField(payload: unknown, names: readonly string[]): string | undefined {
+  if (!payload || typeof payload !== "object") {
+    return undefined;
+  }
+
+  const record = payload as Record<string, unknown>;
+
+  for (const name of names) {
+    const value = record[name];
+
+    if (typeof value === "string" && value.trim()) {
+      return value.trim();
+    }
+  }
+
+  return undefined;
+}
+
+function validationError(
+  segments: readonly string[],
+  method: string,
+  allowedMethods: string[],
+  message: string,
+): TargetResult {
+  return {
+    status: 400,
+    headers: JSON_HEADERS,
+    body: {
+      ok: false,
+      package: "api_griffer",
+      path: toApiPath(segments),
+      method,
+      message,
+      allowedMethods,
+    },
+  };
+}
+
+function flagResult(
+  segments: readonly string[],
+  method: string,
+  allowedMethods: string[],
+  message: string,
+  flag: string,
+): TargetResult {
+  return {
+    status: 200,
+    headers: JSON_HEADERS,
+    body: {
+      ok: true,
+      package: "api_griffer",
+      path: toApiPath(segments),
+      method,
+      message,
+      flag,
       allowedMethods,
     },
   };

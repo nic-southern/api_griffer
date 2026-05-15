@@ -1,0 +1,19 @@
+services:
+  app:
+    image: ${APP_IMAGE}
+    container_name: api-fuzz
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - web
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.api-fuzz.rule=Host(`api-fuzz.labs.nsouthern.com`)
+      - traefik.http.routers.api-fuzz.entrypoints=websecure
+      - traefik.http.routers.api-fuzz.tls.certresolver=letsencrypt
+      - traefik.http.services.api-fuzz.loadbalancer.server.port=3000
+
+networks:
+  web:
+    external: true
