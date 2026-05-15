@@ -1,0 +1,111 @@
+:root {
+  color: #171411;
+  background: #f7f0e8;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.shell {
+  min-height: 100vh;
+  padding: 56px;
+}
+
+.hero,
+.panel {
+  width: min(960px, 100%);
+  border: 1px solid #2b241d;
+  background: #fffaf2;
+  box-shadow: 10px 10px 0 #2b241d;
+}
+
+.hero {
+  padding: 48px;
+}
+
+.panel {
+  margin-top: 32px;
+  padding: 32px;
+}
+
+.eyebrow {
+  margin: 0 0 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.78rem;
+  color: #8b3f1f;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  max-width: 760px;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.08em;
+}
+
+h2 {
+  font-size: 1.4rem;
+}
+
+.lede {
+  max-width: 720px;
+  font-size: 1.12rem;
+  line-height: 1.7;
+}
+
+pre {
+  overflow-x: auto;
+  margin: 28px 0 0;
+  padding: 18px;
+  border: 1px solid #2b241d;
+  background: #211a14;
+  color: #ffe4bb;
+}
+
+.endpointGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 24px 0 0;
+  list-style: none;
+}
+
+.endpointGrid li {
+  padding: 12px;
+  border: 1px solid #d6c7b8;
+  background: #fff;
+}
+
+code {
+  font: inherit;
+}
+
+@media (max-width: 640px) {
+  .shell {
+    padding: 24px;
+  }
+
+  .hero,
+  .panel {
+    box-shadow: 6px 6px 0 #2b241d;
+  }
+
+  .hero {
+    padding: 28px;
+  }
+}
