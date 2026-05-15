@@ -509,6 +509,33 @@ Show interesting method/path/status combinations:
 jq -r '"\(.method) \(.status) \(.path)"' findings.jsonl | sort -u
 ```
 
+Show unique response body hashes:
+
+```bash
+jq -r '.body_hash' findings.jsonl | sort -u
+```
+
+Count findings by response body hash:
+
+```bash
+jq -r '.body_hash' findings.jsonl | sort | uniq -c | sort -nr
+```
+
+Show one example for each response body hash:
+
+```bash
+jq -r '"\(.body_hash) \(.method) \(.status) \(.path) \(.sample)"' findings.jsonl \
+    | sort -u -k1,1
+```
+
+Print the stored response body sample for a specific hash:
+
+```bash
+jq -r 'select(.body_hash == "8efef00176248e8d") | .sample' findings.jsonl
+```
+
+The `sample` field stores the first 300 characters of the response body.
+
 ---
 
 ## Random-Path Baselines
