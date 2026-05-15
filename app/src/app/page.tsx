@@ -1,6 +1,6 @@
 import { listTargets } from "@/lib/fuzzer-targets";
 
-const baseUrl = "https://apigriffer.nsouthern.com";
+const baseUrl = "https://api-fuzz.labs.nsouthern.com";
 const repositoryUrl = "https://github.com/nic-southern/api_griffer";
 const scanCommand = `python3 api_fuzzer.py -u ${baseUrl}/api -b wordlists/endpoints.txt -a wordlists/actions.txt --depth 1 -X GET -o findings.jsonl`;
 const flagCommands = [
@@ -17,9 +17,8 @@ export default function Home() {
         <p className="eyebrow">API Griffer sample target</p>
         <h1>A small sample site with fuzzable API endpoints.</h1>
         <p className="lede">
-          Deploy this app at <strong>{baseUrl}</strong>, then point API Griffer
-          at it to confirm route discovery, method handling, and clear
-          responses.
+          Use this target at <strong>{baseUrl}</strong>, then point API Griffer
+          at it to confirm route discovery, method handling, and clear responses.
         </p>
         <a className="repoLink" href={repositoryUrl}>
           View the GitHub repo

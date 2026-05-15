@@ -1,12 +1,11 @@
 # API Griffer Sample Target
 
-This is a basic Next.js app that can be deployed to Vercel as a live target for
-API Griffer scans.
+This is a basic sample target for API Griffer scans.
 
-Planned host:
+Live host:
 
 ```text
-https://apigriffer.nsouthern.com
+https://api-fuzz.labs.nsouthern.com
 ```
 
 ## Local Development
@@ -24,7 +23,7 @@ From the repository root, run:
 
 ```bash
 python3 api_fuzzer.py \
-  -u https://apigriffer.nsouthern.com/api \
+  -u https://api-fuzz.labs.nsouthern.com/api \
   -b wordlists/endpoints.txt \
   -a wordlists/actions.txt \
   --depth 1 \
@@ -75,7 +74,7 @@ There are two vulnerable endpoints: one uses a `POST` request and one uses a
 `adminEmail`:
 
 ```bash
-curl -X POST https://apigriffer.nsouthern.com/api/admin/config \
+curl -X POST https://api-fuzz.labs.nsouthern.com/api/admin/config \
   -H "Content-Type: application/json" \
   -d '{}'
 ```
@@ -92,7 +91,7 @@ Response:
 Include an admin email to trigger the sample flag:
 
 ```bash
-curl -X POST https://apigriffer.nsouthern.com/api/admin/config \
+curl -X POST https://api-fuzz.labs.nsouthern.com/api/admin/config \
   -H "Content-Type: application/json" \
   -d '{"adminEmail":"admin@example.com"}'
 ```
@@ -109,7 +108,7 @@ curl -X POST https://apigriffer.nsouthern.com/api/admin/config \
 Include a display name and an admin role to trigger another sample flag:
 
 ```bash
-curl -X PATCH https://apigriffer.nsouthern.com/api/users/profile \
+curl -X PATCH https://api-fuzz.labs.nsouthern.com/api/users/profile \
   -H "Content-Type: application/json" \
   -d '{"displayName":"Nico","role":"admin"}'
 ```
